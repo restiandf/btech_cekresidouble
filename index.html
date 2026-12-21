@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cek Resi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-start justify-center p-8">
+  <div class="bg-white rounded-xl shadow p-6 w-full max-w-lg space-y-4">
+    <h1 class="text-xl font-semibold">Cek Resi</h1>
+    <form id="form">
+      <input id="resi" autofocus autocomplete="off" placeholder="Scan / ketik resi lalu Enter"
+        class="w-full border rounded px-3 py-2 text-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+    </form>
+    <div id="result" class="hidden rounded-lg p-6 text-center text-white">
+      <p id="label" class="text-3xl font-bold"></p>
+      <p id="code" class="mt-1"></p>
+    </div>
+    <p id="info" class="text-sm text-gray-500">Memuat data...</p>
+  </div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    let resi = new Set();
+
+    fetch('data.json', { cache: 'no-store' })
+      .then(r => r.json())
+      .then(d => { resi = new Set(d.map(v => String(v).trim().toUpperCase())); $('info').textContent = `${resi.size} resi dimuat`; })
+      .catch(() => $('info').textContent = 'Gagal memuat data.json');
+
+    function beep(ok) {
+      const ctx = new AudioContext(), o = ctx.createOscillator();
+      o.frequency.value = ok ? 880 : 220;
+      o.connect(ctx.destination);
+      o.start();
+      o.stop(ctx.currentTime + (ok ? 0.15 : 0.5));
+    }
+
+    $('form').onsubmit = e => {
+      e.preventDefault();
+      const v = $('resi').value.trim().toUpperCase();
+      if (!v) return;
+      const ok = resi.has(v);
+      $('result').className = `rounded-lg p-6 text-center text-white ${ok ? 'bg-green-600' : 'bg-red-600'}`;
+      $('label').textContent = ok ? 'ADA' : 'TIDAK ADA';
+      $('code').textContent = v;
+      beep(ok);
+      $('resi').value = '';
+      $('resi').focus();
+    };
+  </script>
+</body>
+</html>
