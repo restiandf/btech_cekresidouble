@@ -18,6 +18,7 @@
     <div id="result" class="hidden rounded-lg p-6 text-center text-white">
       <p id="label" class="text-3xl font-bold"></p>
       <p id="code" class="mt-1"></p>
+      <button id="next" class="mt-4 bg-white text-gray-800 font-semibold px-8 py-2 rounded">Next</button>
     </div>
     <p id="info" class="text-sm text-gray-500">Memuat data...</p>
   </div>
@@ -55,14 +56,18 @@
       $('resi').value = '';
     };
 
-    let last = '', lastAt = 0;
-    new Html5Qrcode('reader')
+    const scanner = new Html5Qrcode('reader');
+    scanner
       .start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 280, height: 140 } }, text => {
-        if (text === last && Date.now() - lastAt < 2000) return lastAt = Date.now();
-        last = text; lastAt = Date.now();
+        scanner.pause(true);
         check(text);
       })
       .catch(err => $('info').textContent = 'Kamera tidak bisa dibuka: ' + err);
+
+    $('next').onclick = () => {
+      $('result').classList.add('hidden');
+      try { scanner.resume(); } catch {} // ponytail: resume() throw kalau scanner tidak sedang pause (mis. habis input manual)
+    };
   </script>
 </body>
 </html>
